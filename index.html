@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Productivity Dashboard - Manage your tasks and expenses">
+    <title>Smart Productivity Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="logo">📊 Dashboard</h2>
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#overview" class="nav-link active">
+                        <span class="icon">🏠</span>
+                        <span class="label">Overview</span>
+                    </a></li>
+                <li><a href="#todos" class="nav-link">
+                        <span class="icon">✅</span>
+                        <span class="label">Tasks</span>
+                    </a></li>
+                <li><a href="#expenses" class="nav-link">
+                        <span class="icon">💰</span>
+                        <span class="label">Expenses</span>
+                    </a></li>
+                <li><a href="#habits" class="nav-link">
+                        <span class="icon">🎯</span>
+                        <span class="label">Habits</span>
+                    </a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <!-- Top Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="greeting" id="greeting">Good Morning</h1>
+                <p class="current-date" id="currentDate">Thursday, January 16, 2026</p>
+            </div>
+
+            <div class="header-right">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <main class="dashboard">
+            <!-- Overview Section -->
+            <section class="overview-section" id="overview">
+                <h2 class="section-title">📊 Overview</h2>
+
+                <div class="overview-grid">
+                    <!-- Todo Summary Card -->
+                    <div class="summary-card todo-summary">
+                        <div class="summary-header">
+                            <h3>✅ Tasks</h3>
+                            <span class="summary-badge" id="overviewTaskCount">0 tasks</span>
+                        </div>
+                        <div class="summary-body">
+                            <div class="summary-stat">
+                                <span class="stat-label">Pending</span>
+                                <span class="stat-value" id="overviewPending">0</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="stat-label">Completed</span>
+                                <span class="stat-value" id="overviewCompleted">0</span>
+                            </div>
+                        </div>
+                        <a href="#todos" class="summary-link">View Details →</a>
+                    </div>
+
+                    <!-- Expense Summary Card -->
+                    <div class="summary-card expense-summary">
+                        <div class="summary-header">
+                            <h3>💰 Expenses</h3>
+                            <span class="summary-badge" id="overviewTransactionCount">0 transactions</span>
+                        </div>
+                        <div class="summary-body">
+                            <div class="summary-stat">
+                                <span class="stat-label">Balance</span>
+                                <span class="stat-value balance-value" id="overviewBalance">$0.00</span>
+                            </div>
+                            <div class="summary-stats-row">
+                                <div class="summary-stat-small">
+                                    <span class="stat-label">Income</span>
+                                    <span class="stat-value income-value" id="overviewIncome">$0.00</span>
+                                </div>
+                                <div class="summary-stat-small">
+                                    <span class="stat-label">Expenses</span>
+                                    <span class="stat-value expense-value" id="overviewExpense">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="#expenses" class="summary-link">View Details →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Todo Manager Section -->
+            <section class="detail-section todo-section" id="todos" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">📝 Todo Manager</h2>
+                    <span class="task-count" id="taskCount">0 tasks</span>
+                </div>
+
+                <div class="widget">
+                    <!-- Add Todo Form -->
+                    <form class="todo-form" id="todoForm">
+                        <input type="text" id="todoInput" placeholder="Add a new task..." required autocomplete="off">
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </form>
+
+                    <!-- Filter Buttons -->
+                    <div class="todo-filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="pending">Pending</button>
+                        <button class="filter-btn" data-filter="completed">Completed</button>
+                    </div>
+
+                    <!-- Todo List -->
+                    <ul class="todo-list" id="todoList">
+                        <!-- Todos will be dynamically added here -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Expense Tracker Section -->
+            <section class="detail-section expense-section" id="expenses" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">💳 Expense Tracker</h2>
+                </div>
+
+                <div class="widget">
+                    <!-- Balance Summary -->
+                    <div class="balance-summary">
+                        <div class="balance-item balance-total">
+                            <span class="balance-label">Total Balance</span>
+                            <span class="balance-value" id="totalBalance">$0.00</span>
+                        </div>
+                        <div class="balance-item balance-income">
+                            <span class="balance-label">Income</span>
+                            <span class="balance-value" id="totalIncome">$0.00</span>
+                        </div>
+                        <div class="balance-item balance-expense">
+                            <span class="balance-label">Expenses</span>
+                            <span class="balance-value" id="totalExpense">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Add Transaction Form -->
+                    <form class="expense-form" id="expenseForm">
+                        <div class="form-row">
+                            <input type="text" id="expenseTitle" placeholder="Title" required autocomplete="off">
+                            <input type="number" id="expenseAmount" placeholder="Amount" step="0.01" min="0.01"
+                                required>
+                        </div>
+                        <div class="form-row">
+                            <select id="expenseCategory" required>
+                                <option value="">Category</option>
+                                <option value="food">Food</option>
+                                <option value="transport">Transport</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="salary">Salary</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <input type="date" id="expenseDate" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="radio-group">
+                                <label>
+                                    <input type="radio" name="type" value="expense" checked>
+                                    <span>Expense</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="type" value="income">
+                                    <span>Income</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Transaction</button>
+                        </div>
+                    </form>
+
+                    <!-- Expense Analytics Chart -->
+                    <div class="expense-analytics-card">
+                        <div class="analytics-header">
+                            <h3>📊 Spending Analytics</h3>
+                            <span class="analytics-period" id="expensePeriod">Last 7 Days</span>
+                        </div>
+                        <div class="analytics-canvas-wrapper">
+                            <canvas id="expenseChart" width="800" height="300"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Transaction List -->
+                    <div class="transaction-list" id="transactionList">
+                        <!-- Transactions will be dynamically added here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Habit Tracker Section -->
+            <section class="detail-section habit-section" id="habits" style="display: none;">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">🎯 Habit Tracker</h2>
+                        <p class="section-subtitle">Build better habits, one day at a time</p>
+                    </div>
+                </div>
+
+                <div class="habit-container">
+                    <!-- Add Habit Card -->
+                    <div class="habit-add-card">
+                        <h3>➕ Add New Habit</h3>
+                        <form class="habit-form" id="habitForm">
+                            <input type="text" id="habitInput" placeholder="e.g., Morning Exercise, Read 30 minutes..."
+                                required autocomplete="off">
+                            <button type="submit" class="btn btn-primary">Add Habit</button>
+                        </form>
+                    </div>
+
+                    <!-- Progress Graph Card -->
+                    <div class="habit-graph-card">
+                        <div class="graph-header">
+                            <h3>📈 Monthly Progress</h3>
+                            <span class="graph-subtitle" id="monthName">January 2026</span>
+                        </div>
+                        <div class="graph-canvas-wrapper">
+                            <canvas id="habitGraph" width="800" height="300"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Habits List -->
+                    <div class="habits-grid" id="habitList">
+                        <!-- Habits will be dynamically added here -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/todo.js"></script>
+    <script src="js/expense.js"></script>
+    <script src="js/habit.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
