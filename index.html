@@ -204,14 +204,94 @@
                         </div>
                     </form>
 
-                    <!-- Expense Analytics Chart -->
-                    <div class="expense-analytics-card">
-                        <div class="analytics-header">
-                            <h3>📊 Spending Analytics</h3>
-                            <span class="analytics-period" id="expensePeriod">Last 7 Days</span>
+                    <!-- Expense Analytics Dashboard -->
+                    <div class="expense-analytics-dashboard">
+                        <!-- View Toggle Buttons -->
+                        <div class="expense-view-toggle">
+                            <button class="expense-toggle-btn active" data-view="weekly">📅 Weekly</button>
+                            <button class="expense-toggle-btn" data-view="monthly">📊 Monthly</button>
+                            <button class="expense-toggle-btn" data-view="yearly">📈 Yearly</button>
                         </div>
-                        <div class="analytics-canvas-wrapper">
-                            <canvas id="expenseChart" width="800" height="300"></canvas>
+
+                        <!-- Weekly View: Stacked Bar Chart -->
+                        <div class="expense-view weekly-view active">
+                            <div class="expense-analytics-card">
+                                <h3>📊 Weekly Spending Breakdown</h3>
+                                <p class="analytics-subtitle">Category-wise expenses by week</p>
+                                <div class="expense-chart-wrapper">
+                                    <canvas id="weeklyExpenseChart" width="800" height="400"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monthly View: Line Chart + Category Bars -->
+                        <div class="expense-view monthly-view">
+                            <div class="expense-analytics-card">
+                                <h3>📈 Daily Spending Trend</h3>
+                                <p class="analytics-subtitle">Track your daily expenses</p>
+                                <div class="expense-chart-wrapper">
+                                    <canvas id="monthlyExpenseChart" width="800" height="300"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="expense-analytics-card">
+                                <h3>📊 Category Breakdown</h3>
+                                <div class="expense-chart-wrapper">
+                                    <canvas id="categoryChart" width="800" height="250"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="expense-insights-grid">
+                                <div class="insight-card">
+                                    <span class="insight-icon">🏆</span>
+                                    <div class="insight-content">
+                                        <span class="insight-label">Highest Category</span>
+                                        <span class="insight-value" id="highestCategory">-</span>
+                                    </div>
+                                </div>
+                                <div class="insight-card">
+                                    <span class="insight-icon">💰</span>
+                                    <div class="insight-content">
+                                        <span class="insight-label">Avg Daily Spending</span>
+                                        <span class="insight-value" id="avgDailySpending">$0</span>
+                                    </div>
+                                </div>
+                                <div class="insight-card">
+                                    <span class="insight-icon">📉</span>
+                                    <div class="insight-content">
+                                        <span class="insight-label">Lowest Spending Day</span>
+                                        <span class="insight-value" id="lowestSpendingDay">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Yearly View: Bar Chart + Summary Cards -->
+                        <div class="expense-view yearly-view">
+                            <div class="expense-summary-cards">
+                                <div class="summary-card-large">
+                                    <span class="summary-icon">💵</span>
+                                    <div class="summary-content">
+                                        <span class="summary-label">Total Yearly Expenses</span>
+                                        <span class="summary-value" id="yearlyTotal">$0</span>
+                                    </div>
+                                </div>
+                                <div class="summary-card-large">
+                                    <span class="summary-icon">📈</span>
+                                    <div class="summary-content">
+                                        <span class="summary-label">Highest Spending Month</span>
+                                        <span class="summary-value" id="highestMonth">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="expense-analytics-card">
+                                <h3>📊 Monthly Expenses Overview</h3>
+                                <p class="analytics-subtitle">Year-to-date spending by month</p>
+                                <div class="expense-chart-wrapper">
+                                    <canvas id="yearlyExpenseChart" width="800" height="400"></canvas>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -242,14 +322,66 @@
                         </form>
                     </div>
 
-                    <!-- Progress Graph Card -->
-                    <div class="habit-graph-card">
-                        <div class="graph-header">
-                            <h3>📈 Monthly Progress</h3>
-                            <span class="graph-subtitle" id="monthName">January 2026</span>
+                    <!-- Habit Analytics Dashboard -->
+                    <div class="habit-analytics-dashboard">
+                        <!-- View Toggle Buttons -->
+                        <div class="analytics-view-toggle">
+                            <button class="view-toggle-btn active" data-view="daily">📅 Daily</button>
+                            <button class="view-toggle-btn" data-view="weekly">📊 Weekly</button>
+                            <button class="view-toggle-btn" data-view="monthly">📈 Monthly</button>
                         </div>
-                        <div class="graph-canvas-wrapper">
-                            <canvas id="habitGraph" width="800" height="300"></canvas>
+
+                        <!-- Daily View: Calendar Heatmap -->
+                        <div class="analytics-view daily-view active">
+                            <div class="analytics-card heatmap-card">
+                                <h3>📅 Calendar Heatmap</h3>
+                                <p class="analytics-subtitle">Daily completion tracking with streak intensity</p>
+                                <div id="calendarHeatmap" class="calendar-heatmap-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Weekly View: Bar Chart -->
+                        <div class="analytics-view weekly-view">
+                            <div class="analytics-card weekly-chart-card">
+                                <h3>📊 Weekly Progress</h3>
+                                <p class="analytics-subtitle">Completion rate by week</p>
+                                <div class="weekly-chart-wrapper">
+                                    <canvas id="weeklyChart" width="800" height="400"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monthly View: Summary Stats -->
+                        <div class="analytics-view monthly-view">
+                            <div class="analytics-stats-grid">
+                                <div class="analytics-stat-card">
+                                    <span class="stat-icon">✅</span>
+                                    <div class="stat-content">
+                                        <span class="stat-label">Total Completions</span>
+                                        <span class="stat-value" id="monthlyTotalCompletions">0</span>
+                                    </div>
+                                </div>
+                                <div class="analytics-stat-card">
+                                    <span class="stat-icon">📊</span>
+                                    <div class="stat-content">
+                                        <span class="stat-label">Avg Completion Rate</span>
+                                        <span class="stat-value" id="monthlyAvgRate">0%</span>
+                                    </div>
+                                </div>
+                                <div class="analytics-stat-card">
+                                    <span class="stat-icon">🏆</span>
+                                    <div class="stat-content">
+                                        <span class="stat-label">Most Consistent</span>
+                                        <span class="stat-value" id="mostConsistentHabit">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Streak Tracking Section -->
+                            <div class="analytics-card streak-tracking-card">
+                                <h3>🔥 Streak Tracking</h3>
+                                <div id="streakTrackingContainer"></div>
+                            </div>
                         </div>
                     </div>
 

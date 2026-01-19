@@ -11,15 +11,11 @@
     const habitForm = document.getElementById('habitForm');
     const habitInput = document.getElementById('habitInput');
     const habitList = document.getElementById('habitList');
-    const habitGraph = document.getElementById('habitGraph');
-    const monthName = document.getElementById('monthName');
 
     // Initialize
     function init() {
         loadHabits();
-        updateMonthName();
         renderHabits();
-        drawGraph();
         attachEventListeners();
     }
 
@@ -32,13 +28,6 @@
     // Save habits to localStorage
     function saveHabits() {
         localStorage.setItem(HABIT_KEY, JSON.stringify(habits));
-    }
-
-    // Update month name display
-    function updateMonthName() {
-        if (monthName) {
-            monthName.textContent = getCurrentMonthName();
-        }
     }
 
     // Get today's date string (YYYY-MM-DD)
@@ -85,7 +74,6 @@
         habits.unshift(habit);
         saveHabits();
         renderHabits();
-        drawGraph();
 
         // Success animation
         habitInput.style.transform = 'scale(1.05)';
@@ -100,7 +88,6 @@
             habits = habits.filter(h => h.id !== id);
             saveHabits();
             renderHabits();
-            drawGraph();
         }
     }
 
@@ -118,7 +105,6 @@
 
         saveHabits();
         renderHabits();
-        drawGraph();
     }
 
     // Check if habit is completed on a specific date
@@ -222,178 +208,47 @@
         return streak;
     }
 
-    // Draw progress graph using Canvas (Line Graph)
-    function drawGraph() {
-        if (!habitGraph) return;
+    // Calculate best streak (longest consecutive streak ever)
+    function getBestStreak(habit) {
+        if (!habit.completedDates || habit.completedDates.length === 0) return 0;
 
-        const ctx = habitGraph.getContext('2d');
-        const width = habitGraph.width;
-        const height = habitGraph.height;
+        const sortedDates = habit.completedDates.map(d => new Date(d + 'T00:00:00')).sort((a, b) => a - b);
 
-        // Clear canvas
-        ctx.clearRect(0, 0, width, height);
+        let bestStreak = 1;
+        let currentStreak = 1;
 
-        if (habits.length === 0) {
-            // Show empty state
-            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
-            ctx.font = '16px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Add habits to see your monthly progress', width / 2, height / 2);
-            return;
-        }
+        for (let i = 1; i < sortedDates.length; i++) {
+            const dayDiff = Math.floor((sortedDates[i] - sortedDates[i - 1]) / (1000 * 60 * 60 * 24));
 
-        const monthDays = getCurrentMonthDays();
-        const padding = 60;
-        const graphWidth = width - padding * 2;
-        const graphHeight = height - padding * 2;
-
-        // Get colors from CSS variables
-        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim();
-        const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim();
-        const mutedColor = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
-        const successColor = '#10b981';
-        const warningColor = '#f59e0b';
-        const dangerColor = '#ef4444';
-
-        // Draw title
-        ctx.fillStyle = textColor;
-        ctx.font = 'bold 14px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(getCurrentMonthName(), width / 2, 25);
-
-        // Draw Y-axis
-        ctx.strokeStyle = mutedColor;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(padding, padding);
-        ctx.lineTo(padding, height - padding);
-        ctx.stroke();
-
-        // Draw X-axis
-        ctx.beginPath();
-        ctx.moveTo(padding, height - padding);
-        ctx.lineTo(width - padding, height - padding);
-        ctx.stroke();
-
-        // Draw Y-axis label
-        ctx.save();
-        ctx.translate(20, height / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillStyle = textColor;
-        ctx.font = '12px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Completion Rate', 0, 0);
-        ctx.restore();
-
-        // Draw X-axis label
-        ctx.fillStyle = textColor;
-        ctx.font = '12px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Day of Month', width / 2, height - 15);
-
-        // Draw horizontal grid lines
-        ctx.strokeStyle = mutedColor;
-        ctx.globalAlpha = 0.2;
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= 4; i++) {
-            const y = padding + (graphHeight / 4) * i;
-            ctx.beginPath();
-            ctx.moveTo(padding, y);
-            ctx.lineTo(width - padding, y);
-            ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-
-        // Draw Y-axis labels (100%, 75%, 50%, 25%, 0%)
-        ctx.fillStyle = textColor;
-        ctx.font = '11px Inter, sans-serif';
-        ctx.textAlign = 'right';
-        for (let i = 0; i <= 4; i++) {
-            const y = padding + (graphHeight / 4) * i;
-            const label = (100 - i * 25) + '%';
-            ctx.fillText(label, padding - 10, y + 4);
-        }
-
-        // Draw X-axis labels (every 5 days)
-        ctx.textAlign = 'center';
-        for (let i = 0; i < monthDays.length; i += 5) {
-            const x = padding + (graphWidth / (monthDays.length - 1)) * i;
-            const dayNum = getDayNumber(monthDays[i]);
-            ctx.fillText(dayNum.toString(), x, height - padding + 20);
-        }
-
-        // Draw lines for each habit
-        const colors = [primaryColor, accentColor, successColor, warningColor, dangerColor];
-
-        habits.forEach((habit, habitIndex) => {
-            const color = colors[habitIndex % colors.length];
-
-            // Calculate points
-            const points = monthDays.map((day, dayIndex) => {
-                const x = padding + (graphWidth / (monthDays.length - 1)) * dayIndex;
-                const completed = isCompleted(habit, day) ? 1 : 0;
-                const y = height - padding - (completed * graphHeight);
-                return { x, y, completed };
-            });
-
-            // Draw line
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 3;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-
-            ctx.beginPath();
-            points.forEach((point, index) => {
-                if (index === 0) {
-                    ctx.moveTo(point.x, point.y);
-                } else {
-                    ctx.lineTo(point.x, point.y);
-                }
-            });
-            ctx.stroke();
-
-            // Draw points
-            points.forEach(point => {
-                ctx.fillStyle = point.completed ? color : mutedColor;
-                ctx.globalAlpha = point.completed ? 1 : 0.3;
-                ctx.beginPath();
-                ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
-                ctx.fill();
-            });
-            ctx.globalAlpha = 1;
-        });
-
-        // Draw legend
-        const legendY = 45;
-        let legendX = padding;
-        ctx.font = '12px Inter, sans-serif';
-        ctx.textAlign = 'left';
-
-        habits.forEach((habit, index) => {
-            const color = colors[index % colors.length];
-
-            // Draw color line
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(legendX, legendY);
-            ctx.lineTo(legendX + 20, legendY);
-            ctx.stroke();
-
-            // Draw habit name
-            ctx.fillStyle = textColor;
-            const habitName = habit.name.length > 12 ? habit.name.substring(0, 12) + '...' : habit.name;
-            ctx.fillText(habitName, legendX + 25, legendY + 4);
-
-            legendX += ctx.measureText(habitName).width + 45;
-
-            // Wrap to next line if needed
-            if (legendX > width - padding - 100) {
-                legendX = padding;
-                legendY += 20;
+            if (dayDiff === 1) {
+                currentStreak++;
+                bestStreak = Math.max(bestStreak, currentStreak);
+            } else {
+                currentStreak = 1;
             }
-        });
+        }
+
+        return bestStreak;
+    }
+
+    // Get streak count at a specific date
+    function getStreakAtDate(habit, targetDate) {
+        let streak = 0;
+        const target = new Date(targetDate + 'T00:00:00');
+
+        for (let i = 0; i < 365; i++) {
+            const date = new Date(target);
+            date.setDate(date.getDate() - i);
+            const dateString = date.toISOString().split('T')[0];
+
+            if (isCompleted(habit, dateString)) {
+                streak++;
+            } else {
+                break;
+            }
+        }
+
+        return streak;
     }
 
     // Escape HTML
@@ -414,16 +269,363 @@
                     addHabit(name);
                     habitInput.value = '';
                     habitInput.focus();
+                    updateAnalytics();
                 }
             });
         }
+    }
 
-        // Redraw graph on window resize
-        window.addEventListener('resize', () => {
-            if (habitGraph && habitGraph.offsetParent !== null) {
-                drawGraph();
+    // ===================================
+    // ANALYTICS FUNCTIONS
+    // ===================================
+
+    // Initialize Analytics View Toggle
+    function initAnalyticsToggle() {
+        const toggleBtns = document.querySelectorAll('.view-toggle-btn');
+        const views = document.querySelectorAll('.analytics-view');
+
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const viewType = btn.dataset.view;
+
+                toggleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                views.forEach(v => v.classList.remove('active'));
+                const targetView = document.querySelector(`.${viewType}-view`);
+                if (targetView) {
+                    targetView.classList.add('active');
+                }
+
+                if (viewType === 'daily') {
+                    renderCalendarHeatmap();
+                } else if (viewType === 'weekly') {
+                    renderWeeklyChart();
+                } else if (viewType === 'monthly') {
+                    renderMonthlySummary();
+                    renderStreakTracking();
+                }
+            });
+        });
+    }
+
+    // Render Calendar Heatmap
+    function renderCalendarHeatmap() {
+        const container = document.getElementById('calendarHeatmap');
+        if (!container) return;
+
+        if (habits.length === 0) {
+            container.innerHTML = '<div class="analytics-empty"><p>🎯 Add habits to see your calendar heatmap</p></div>';
+            return;
+        }
+
+        const monthDays = getCurrentMonthDays();
+        const today = getTodayString();
+
+        let html = '<div class="heatmap-grid">';
+
+        habits.forEach(habit => {
+            html += `
+                <div class="heatmap-row">
+                    <div class="heatmap-habit-name">${escapeHtml(habit.name)}</div>
+                    <div class="heatmap-days">
+            `;
+
+            monthDays.forEach(day => {
+                const dayNum = getDayNumber(day);
+                const isFuture = day > today;
+                const completed = isCompleted(habit, day);
+
+                let intensity = 0;
+                if (completed && !isFuture) {
+                    const streak = getStreakAtDate(habit, day);
+                    if (streak >= 7) intensity = 4;
+                    else if (streak >= 5) intensity = 3;
+                    else if (streak >= 3) intensity = 2;
+                    else intensity = 1;
+                }
+
+                const cellClass = isFuture ? 'future' : (completed ? `completed-${intensity}` : 'missed');
+                const status = isFuture ? 'Future' : (completed ? 'Completed' : 'Missed');
+
+                html += `
+                    <div class="heatmap-cell ${cellClass}" 
+                         data-date="${day}" 
+                         data-habit-id="${habit.id}"
+                         data-status="${status}"
+                         title="${day}: ${status}"
+                         ${!isFuture ? `onclick="HabitModule.toggle(${habit.id}, '${day}')"` : ''}>
+                        ${dayNum}
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+        });
+
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    // Get weeks from days array
+    function getWeeksFromDays(days) {
+        const weeks = [];
+        let currentWeek = [];
+
+        days.forEach((day, index) => {
+            currentWeek.push(day);
+
+            const date = new Date(day + 'T00:00:00');
+            const dayOfWeek = date.getDay();
+
+            if (dayOfWeek === 0 || index === days.length - 1) {
+                if (currentWeek.length > 0) {
+                    weeks.push([...currentWeek]);
+                    currentWeek = [];
+                }
             }
         });
+
+        return weeks;
+    }
+
+    // Render Weekly Chart
+    function renderWeeklyChart() {
+        const canvas = document.getElementById('weeklyChart');
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        if (habits.length === 0) {
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+            ctx.font = '16px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Add habits to see weekly progress', width / 2, height / 2);
+            return;
+        }
+
+        const monthDays = getCurrentMonthDays();
+        const weeks = getWeeksFromDays(monthDays);
+
+        const padding = 60;
+        const graphWidth = width - padding * 2;
+        const graphHeight = height - padding * 2;
+
+        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim();
+        const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim();
+        const mutedColor = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+        const successColor = '#10b981';
+        const warningColor = '#f59e0b';
+        const dangerColor = '#ef4444';
+        const colors = [primaryColor, accentColor, successColor, warningColor, dangerColor];
+
+        ctx.fillStyle = textColor;
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Weekly Completion Rate', width / 2, 25);
+
+        ctx.strokeStyle = mutedColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, height - padding);
+        ctx.lineTo(width - padding, height - padding);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+            const y = padding + (graphHeight / 4) * i;
+            const label = (100 - i * 25) + '%';
+            ctx.fillText(label, padding - 10, y + 4);
+        }
+
+        ctx.strokeStyle = mutedColor;
+        ctx.globalAlpha = 0.2;
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const y = padding + (graphHeight / 4) * i;
+            ctx.beginPath();
+            ctx.moveTo(padding, y);
+            ctx.lineTo(width - padding, y);
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        const barGroupWidth = graphWidth / weeks.length;
+        const barWidth = Math.min(barGroupWidth / (habits.length + 1), 40);
+        const barSpacing = 5;
+
+        weeks.forEach((week, weekIndex) => {
+            const groupX = padding + weekIndex * barGroupWidth;
+
+            habits.forEach((habit, habitIndex) => {
+                const completedDays = week.filter(day => isCompleted(habit, day)).length;
+                const percentage = week.length > 0 ? (completedDays / week.length) * 100 : 0;
+
+                const barHeight = (percentage / 100) * graphHeight;
+                const barX = groupX + habitIndex * (barWidth + barSpacing);
+                const barY = height - padding - barHeight;
+
+                const color = colors[habitIndex % colors.length];
+                ctx.fillStyle = color;
+                ctx.fillRect(barX, barY, barWidth, barHeight);
+
+                if (barHeight > 20) {
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(Math.round(percentage) + '%', barX + barWidth / 2, barY + 15);
+                }
+            });
+
+            ctx.fillStyle = textColor;
+            ctx.font = '11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`W${weekIndex + 1}`, groupX + barGroupWidth / 2, height - padding + 20);
+        });
+
+        const legendY = 45;
+        let legendX = padding;
+        ctx.font = '12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+
+        habits.forEach((habit, index) => {
+            const color = colors[index % colors.length];
+
+            ctx.fillStyle = color;
+            ctx.fillRect(legendX, legendY - 8, 15, 15);
+
+            ctx.fillStyle = textColor;
+            const habitName = habit.name.length > 12 ? habit.name.substring(0, 12) + '...' : habit.name;
+            ctx.fillText(habitName, legendX + 20, legendY + 4);
+
+            legendX += ctx.measureText(habitName).width + 35;
+
+            if (legendX > width - padding - 100) {
+                legendX = padding;
+                legendY += 20;
+            }
+        });
+    }
+
+    // Render Monthly Summary
+    function renderMonthlySummary() {
+        const totalCompletionsEl = document.getElementById('monthlyTotalCompletions');
+        const avgRateEl = document.getElementById('monthlyAvgRate');
+        const mostConsistentEl = document.getElementById('mostConsistentHabit');
+
+        if (!totalCompletionsEl || !avgRateEl || !mostConsistentEl) return;
+
+        if (habits.length === 0) {
+            totalCompletionsEl.textContent = '0';
+            avgRateEl.textContent = '0%';
+            mostConsistentEl.textContent = '-';
+            return;
+        }
+
+        const monthDays = getCurrentMonthDays();
+        const today = getTodayString();
+        const daysUpToToday = monthDays.filter(day => day <= today);
+
+        let totalCompletions = 0;
+        habits.forEach(habit => {
+            totalCompletions += daysUpToToday.filter(day => isCompleted(habit, day)).length;
+        });
+
+        const totalPossible = habits.length * daysUpToToday.length;
+        const avgRate = totalPossible > 0 ? Math.round((totalCompletions / totalPossible) * 100) : 0;
+
+        let mostConsistent = null;
+        let highestRate = -1;
+
+        habits.forEach(habit => {
+            const rate = getCompletionPercentage(habit);
+            if (rate > highestRate) {
+                highestRate = rate;
+                mostConsistent = habit;
+            }
+        });
+
+        totalCompletionsEl.textContent = totalCompletions;
+        avgRateEl.textContent = avgRate + '%';
+        mostConsistentEl.textContent = mostConsistent ? escapeHtml(mostConsistent.name) : '-';
+    }
+
+    // Render Streak Tracking
+    function renderStreakTracking() {
+        const container = document.getElementById('streakTrackingContainer');
+        if (!container) return;
+
+        if (habits.length === 0) {
+            container.innerHTML = '<div class="analytics-empty"><p>🔥 Add habits to track your streaks</p></div>';
+            return;
+        }
+
+        let html = '';
+
+        habits.forEach(habit => {
+            const currentStreak = getStreak(habit);
+            const bestStreak = getBestStreak(habit);
+            const maxStreak = Math.max(currentStreak, bestStreak, 1);
+
+            const currentPercent = (currentStreak / maxStreak) * 100;
+            const bestPercent = (bestStreak / maxStreak) * 100;
+
+            html += `
+                <div class="streak-item">
+                    <div class="streak-header">
+                        <span class="streak-habit-name">${escapeHtml(habit.name)}</span>
+                        <div class="streak-badges">
+                            <span class="streak-badge current">🔥 ${currentStreak} days</span>
+                            <span class="streak-badge best">🏆 ${bestStreak} days</span>
+                        </div>
+                    </div>
+                    <div class="streak-bars">
+                        <div class="streak-bar-row">
+                            <span class="streak-bar-label">Current</span>
+                            <div class="streak-bar-track">
+                                <div class="streak-bar-fill current" style="width: ${currentPercent}%"></div>
+                            </div>
+                            <span class="streak-bar-value">${currentStreak}</span>
+                        </div>
+                        <div class="streak-bar-row">
+                            <span class="streak-bar-label">Best</span>
+                            <div class="streak-bar-track">
+                                <div class="streak-bar-fill best" style="width: ${bestPercent}%"></div>
+                            </div>
+                            <span class="streak-bar-value">${bestStreak}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // Update all analytics views
+    function updateAnalytics() {
+        const activeView = document.querySelector('.analytics-view.active');
+        if (!activeView) return;
+
+        if (activeView.classList.contains('daily-view')) {
+            renderCalendarHeatmap();
+        } else if (activeView.classList.contains('weekly-view')) {
+            renderWeeklyChart();
+        } else if (activeView.classList.contains('monthly-view')) {
+            renderMonthlySummary();
+            renderStreakTracking();
+        }
     }
 
     // Initialize on DOM ready
@@ -433,9 +635,21 @@
         init();
     }
 
+    // Initialize analytics after main init
+    setTimeout(() => {
+        initAnalyticsToggle();
+        renderCalendarHeatmap();
+    }, 100);
+
     // Export public methods
     window.HabitModule = {
-        toggle: toggleHabit,
-        delete: deleteHabit
+        toggle: (id, dateString) => {
+            toggleHabit(id, dateString);
+            updateAnalytics();
+        },
+        delete: (id) => {
+            deleteHabit(id);
+            updateAnalytics();
+        }
     };
 })();
